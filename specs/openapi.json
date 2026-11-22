@@ -29648,7 +29648,7 @@
             }
           },
           "409": {
-            "description": "The deployment must be stopped before it can be deleted, or one of its custom domains could not be moved to the live deployment.",
+            "description": "The deployment must be stopped before it can be deleted, or a hostname may still point to it and could not be moved to the live deployment.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30391,7 +30391,7 @@
             }
           },
           "409": {
-            "description": "The deployment must be running or provisioning to be stopped, or one of its custom domains could not be moved to the live deployment.",
+            "description": "The deployment must be running or provisioning to be stopped, or a hostname may still point to it and could not be moved to the live deployment.",
             "content": {
               "application/json": {
                 "schema": {
