@@ -25155,7 +25155,7 @@
             }
           },
           "409": {
-            "description": "A database with the same `logicalId` already exists on the branch.",
+            "description": "The workspace has reached its plan's database limit (`quota-exceeded`), or a database with the same `logicalId` already exists on the branch (`client-error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -25165,7 +25165,11 @@
                       "type": "object",
                       "properties": {
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": [
+                            "quota-exceeded",
+                            "client-error"
+                          ]
                         },
                         "message": {
                           "type": "string"
@@ -31795,7 +31799,7 @@
             }
           },
           "409": {
-            "description": "A project with the same `logicalId` already exists in the workspace.",
+            "description": "The workspace has reached its plan's database limit (`quota-exceeded`), or a project with the same `logicalId` already exists in the workspace (`client-error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -31805,7 +31809,11 @@
                       "type": "object",
                       "properties": {
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": [
+                            "quota-exceeded",
+                            "client-error"
+                          ]
                         },
                         "message": {
                           "type": "string"
@@ -40470,6 +40478,71 @@
                       "properties": {
                         "code": {
                           "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The workspace has reached its plan's database limit (`quota-exceeded`), or the database conflicts with another resource (`client-error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "quota-exceeded",
+                            "client-error"
+                          ]
                         },
                         "message": {
                           "type": "string"
