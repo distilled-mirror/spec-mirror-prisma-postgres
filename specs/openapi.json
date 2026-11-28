@@ -3780,6 +3780,7 @@
                             "type": "string"
                           },
                           "failureReason": {
+                            "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                             "type": [
                               "string",
                               "null"
@@ -4230,6 +4231,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -4366,6 +4368,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -9547,6 +9550,7 @@
                             "type": "string"
                           },
                           "failureReason": {
+                            "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                             "type": [
                               "string",
                               "null"
@@ -9996,6 +10000,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -10132,6 +10137,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -11756,7 +11762,7 @@
       "post": {
         "operationId": "postV1ServicesByServiceIdUrls",
         "summary": "Create a RoutingUrl",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nSaves a hostname for the service, before its DNS exists, and answers with what is still missing. The RoutingUrl is `pending` until every condition is met, then `active`, and goes live on its own once the DNS records are published and a covering domain ownership is verified. No domain ownership is created unless `createDomainOwnership` is `true`: then a domain ownership for the exact hostname is created when no verified one covers it. While no domain ownership covers the hostname, the RoutingUrl's `state` is `no_domain_ownership`. A custom domain is registered with Foundry only once ownership is verified, and each registration counts against the workspace's hourly limit of new certificates. When the limit is reached, the RoutingUrl waits, `customDomainSyncError` says when the limit resets, and it registers then on its own.",
+        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nSaves a hostname for the service, before its DNS exists, and answers with what is still missing. The RoutingUrl is `pending` until every condition is met, then `active`, and goes live on its own once the DNS records are published and a covering domain ownership is verified. No domain ownership is created unless `createDomainOwnership` is `true`: then a domain ownership for the exact hostname is created when no verified one covers it. While no domain ownership covers the hostname, the RoutingUrl's `state` is `no_domain_ownership`. A custom domain is registered with Foundry only once ownership is verified, and each registration counts against the workspace's hourly limit of new certificates. When the limit is reached, the RoutingUrl waits, `certificateLimitResetsAt` says when the limit resets, and it registers then on its own.",
         "responses": {
           "201": {
             "description": "The RoutingUrl.",
@@ -11820,7 +11826,15 @@
                             "updating",
                             "active"
                           ],
-                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                        },
+                        "certificateLimitResetsAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                         },
                         "conditions": {
                           "type": "object",
@@ -12018,6 +12032,7 @@
                               "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                             },
                             "failureReason": {
+                              "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                               "type": [
                                 "string",
                                 "null"
@@ -12061,7 +12076,8 @@
                           "description": "The Foundry custom domain the RoutingUrl holds, if any."
                         },
                         "customDomainSyncError": {
-                          "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                          "deprecated": true,
+                          "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                           "type": [
                             "string",
                             "null"
@@ -12120,6 +12136,7 @@
                         "logicalId",
                         "status",
                         "state",
+                        "certificateLimitResetsAt",
                         "conditions",
                         "firstUnmetCondition",
                         "ownershipExpiry",
@@ -12661,7 +12678,15 @@
                               "updating",
                               "active"
                             ],
-                            "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                            "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          },
+                          "certificateLimitResetsAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time",
+                            "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                           },
                           "conditions": {
                             "type": "object",
@@ -12859,6 +12884,7 @@
                                 "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                               },
                               "failureReason": {
+                                "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                                 "type": [
                                   "string",
                                   "null"
@@ -12902,7 +12928,8 @@
                             "description": "The Foundry custom domain the RoutingUrl holds, if any."
                           },
                           "customDomainSyncError": {
-                            "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                            "deprecated": true,
+                            "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                             "type": [
                               "string",
                               "null"
@@ -12961,6 +12988,7 @@
                           "logicalId",
                           "status",
                           "state",
+                          "certificateLimitResetsAt",
                           "conditions",
                           "firstUnmetCondition",
                           "ownershipExpiry",
@@ -20228,6 +20256,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -20957,6 +20986,7 @@
                           "type": "string"
                         },
                         "failureReason": {
+                          "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                           "type": [
                             "string",
                             "null"
@@ -38676,7 +38706,15 @@
                               "updating",
                               "active"
                             ],
-                            "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                            "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          },
+                          "certificateLimitResetsAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time",
+                            "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                           },
                           "conditions": {
                             "type": "object",
@@ -38874,6 +38912,7 @@
                                 "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                               },
                               "failureReason": {
+                                "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                                 "type": [
                                   "string",
                                   "null"
@@ -38917,7 +38956,8 @@
                             "description": "The Foundry custom domain the RoutingUrl holds, if any."
                           },
                           "customDomainSyncError": {
-                            "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                            "deprecated": true,
+                            "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                             "type": [
                               "string",
                               "null"
@@ -38976,6 +39016,7 @@
                           "logicalId",
                           "status",
                           "state",
+                          "certificateLimitResetsAt",
                           "conditions",
                           "firstUnmetCondition",
                           "ownershipExpiry",
@@ -49084,7 +49125,15 @@
                             "updating",
                             "active"
                           ],
-                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                        },
+                        "certificateLimitResetsAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                         },
                         "conditions": {
                           "type": "object",
@@ -49282,6 +49331,7 @@
                               "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                             },
                             "failureReason": {
+                              "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                               "type": [
                                 "string",
                                 "null"
@@ -49325,7 +49375,8 @@
                           "description": "The Foundry custom domain the RoutingUrl holds, if any."
                         },
                         "customDomainSyncError": {
-                          "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                          "deprecated": true,
+                          "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                           "type": [
                             "string",
                             "null"
@@ -49384,6 +49435,7 @@
                         "logicalId",
                         "status",
                         "state",
+                        "certificateLimitResetsAt",
                         "conditions",
                         "firstUnmetCondition",
                         "ownershipExpiry",
@@ -49700,7 +49752,15 @@
                             "updating",
                             "active"
                           ],
-                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                        },
+                        "certificateLimitResetsAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                         },
                         "conditions": {
                           "type": "object",
@@ -49898,6 +49958,7 @@
                               "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                             },
                             "failureReason": {
+                              "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                               "type": [
                                 "string",
                                 "null"
@@ -49941,7 +50002,8 @@
                           "description": "The Foundry custom domain the RoutingUrl holds, if any."
                         },
                         "customDomainSyncError": {
-                          "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                          "deprecated": true,
+                          "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                           "type": [
                             "string",
                             "null"
@@ -50000,6 +50062,7 @@
                         "logicalId",
                         "status",
                         "state",
+                        "certificateLimitResetsAt",
                         "conditions",
                         "firstUnmetCondition",
                         "ownershipExpiry",
@@ -50787,7 +50850,7 @@
         "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nRefreshes the RoutingUrl now and returns it. Looks up the TXT records of the domain ownerships that cover the hostname when none is verified, asks Foundry to retry a failed certificate, and syncs the custom domain with Foundry. Creates nothing. Run it after publishing a DNS record. A certificate retry counts against the workspace's hourly limit of new certificates.",
         "responses": {
           "200": {
-            "description": "The RoutingUrl as the check left it. When Foundry refused or gave no answer, `customDomainSyncError` says why, and a failed sync is tried again later.",
+            "description": "The RoutingUrl as the check left it. When Foundry refused or gave no answer, `state` is `update_failed`, and a failed sync is tried again later.",
             "content": {
               "application/json": {
                 "schema": {
@@ -50848,7 +50911,15 @@
                             "updating",
                             "active"
                           ],
-                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed. `customDomainSyncError` says why, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. `customDomain.failureReason` says why; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                          "description": "What the hostname is doing now, in one value, worked out on read from what is stored. No part of the platform acts on it: it is for choosing what to show and what to wait for. It can differ from `status`, which records that the hostname once went live. To wait for the hostname to serve, wait for `active`. The first that applies is the state:\n- `no_domain_ownership`: no domain ownership in the workspace covers the hostname, so nothing looks up a TXT record for it. Create one with `PATCH /v1/urls/{id}` and `createDomainOwnership: true`, or with `POST /v1/workspaces/{workspaceId}/domain-ownerships`. `POST /v1/urls/{id}/check` creates none.\n- `not_verified`: the hostname's ownership is not met. Publish the TXT record in `records`, then call `POST /v1/urls/{id}/check`.\n- `no_service`: the hostname's service is deleted.\n- `no_live_deployment`: the service has no live deployment. Deploy the service, or promote one of its deployments.\n- `update_failed`: the last attempt to bring the hostname up to date failed, and it is retried.\n- `in_use_elsewhere`: another RoutingUrl, which can be on the same service, holds this hostname. `heldBy` names its service when you can access its workspace, and says \"held by another workspace\" otherwise. This RoutingUrl takes the hostname over with no action once the other one gives it up.\n- `waiting_for_dns`: the hostname's DNS does not point where it should. Publish the CNAME record in `records`, then call `POST /v1/urls/{id}/check`.\n- `provisioning_certificate`: the hostname's certificate is being issued.\n- `certificate_failed`: the certificate could not be issued. When the hostname's DNS is why, `customDomain.failureReason` says so; `POST /v1/urls/{id}/check` retries it.\n- `updating`: the hostname is being brought up to date, for example onto the service's new live deployment, or waits until `certificateLimitResetsAt` for the workspace's hourly certificate limit.\n- `active`: the hostname serves the service's live deployment with an active certificate."
+                        },
+                        "certificateLimitResetsAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "While this hostname waits for a slot of the workspace's hourly limit of new certificates: when it expects a slot. It registers on its own at about that time. Null when it is not waiting. The state is then `updating`, or `waiting_for_dns` when Foundry has also refused the hostname's DNS."
                         },
                         "conditions": {
                           "type": "object",
@@ -51046,6 +51117,7 @@
                               "description": "Foundry's status of the custom domain. Null when Foundry's last answer is unknown."
                             },
                             "failureReason": {
+                              "description": "Why the certificate failed, when the hostname's DNS is the cause. The reason starts with `dns:`. Null for any other cause.",
                               "type": [
                                 "string",
                                 "null"
@@ -51089,7 +51161,8 @@
                           "description": "The Foundry custom domain the RoutingUrl holds, if any."
                         },
                         "customDomainSyncError": {
-                          "description": "The error from the last sync with Foundry, also when it left the RoutingUrl without a custom domain. Null when that sync succeeded.",
+                          "deprecated": true,
+                          "description": "Deprecated: always null. It no longer carries the error text; `state` is `update_failed` when the last update failed.",
                           "type": [
                             "string",
                             "null"
@@ -51148,6 +51221,7 @@
                         "logicalId",
                         "status",
                         "state",
+                        "certificateLimitResetsAt",
                         "conditions",
                         "firstUnmetCondition",
                         "ownershipExpiry",
