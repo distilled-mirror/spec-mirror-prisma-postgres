@@ -25464,6 +25464,30 @@
                           "type",
                           "databaseId"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "pitr"
+                          },
+                          "databaseId": {
+                            "description": "ID of the database to restore from",
+                            "type": "string",
+                            "pattern": "^(db_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                          },
+                          "targetTime": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "The time to restore the data to with point in time recovery (PITR), in the range that `GET /v1/databases/{databaseId}/backups/pitr` returns"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "databaseId",
+                          "targetTime"
+                        ]
                       }
                     ]
                   },
@@ -28102,6 +28126,303 @@
               "minimum": 1,
               "maximum": 100
             }
+          }
+        ]
+      }
+    },
+    "/v1/databases/{databaseId}/backups/pitr": {
+      "get": {
+        "operationId": "getV1DatabasesByDatabaseIdBackupsPitr",
+        "summary": "Get point in time recovery (PITR) window",
+        "description": "Returns the oldest and newest time the database can be restored to. To restore, create a database with a `pitr` source.",
+        "tags": [
+          "Database Backups"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returned the point in time recovery window of the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "window": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "oldest": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "The oldest time to restore to"
+                            },
+                            "newest": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "The newest time to restore to"
+                            }
+                          },
+                          "required": [
+                            "oldest",
+                            "newest"
+                          ],
+                          "description": "Null when the database has no time that can be restored, or the plan does not include point in time recovery"
+                        }
+                      },
+                      "required": [
+                        "window"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "backupRetentionDays": {
+                          "type": "number"
+                        },
+                        "availableOnPlan": {
+                          "type": "boolean",
+                          "description": "Whether the workspace's plan includes point in time recovery. It needs the Pro plan or higher."
+                        }
+                      },
+                      "required": [
+                        "backupRetentionDays",
+                        "availableOnPlan"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "error": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "data": {}
+                  },
+                  "required": [
+                    "success",
+                    "error",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authorization token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Database with the given ID was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Remote databases do not support point in time recovery.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "databaseId",
+            "schema": {
+              "type": "string",
+              "pattern": "^(db_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+            },
+            "required": true
           }
         ]
       }
@@ -40868,6 +41189,30 @@
                         "required": [
                           "type",
                           "databaseId"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "pitr"
+                          },
+                          "databaseId": {
+                            "description": "ID of the database to restore from",
+                            "type": "string",
+                            "pattern": "^(db_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                          },
+                          "targetTime": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "The time to restore the data to with point in time recovery (PITR), in the range that `GET /v1/databases/{databaseId}/backups/pitr` returns"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "databaseId",
+                          "targetTime"
                         ]
                       }
                     ]
