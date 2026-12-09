@@ -24852,6 +24852,28 @@
                                 ]
                               },
                               {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "pitr"
+                                  },
+                                  "databaseId": {
+                                    "type": "string",
+                                    "description": "ID of the database that was restored from"
+                                  },
+                                  "targetTime": {
+                                    "type": "string",
+                                    "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "databaseId",
+                                  "targetTime"
+                                ]
+                              },
+                              {
                                 "type": "null"
                               }
                             ]
@@ -25422,6 +25444,28 @@
                               "required": [
                                 "type",
                                 "databaseId"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "pitr"
+                                },
+                                "databaseId": {
+                                  "type": "string",
+                                  "description": "ID of the database that was restored from"
+                                },
+                                "targetTime": {
+                                  "type": "string",
+                                  "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "databaseId",
+                                "targetTime"
                               ]
                             },
                             {
@@ -26340,6 +26384,28 @@
                               ]
                             },
                             {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "pitr"
+                                },
+                                "databaseId": {
+                                  "type": "string",
+                                  "description": "ID of the database that was restored from"
+                                },
+                                "targetTime": {
+                                  "type": "string",
+                                  "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "databaseId",
+                                "targetTime"
+                              ]
+                            },
+                            {
                               "type": "null"
                             }
                           ]
@@ -26886,6 +26952,28 @@
                               "required": [
                                 "type",
                                 "databaseId"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "pitr"
+                                },
+                                "databaseId": {
+                                  "type": "string",
+                                  "description": "ID of the database that was restored from"
+                                },
+                                "targetTime": {
+                                  "type": "string",
+                                  "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "databaseId",
+                                "targetTime"
                               ]
                             },
                             {
@@ -32431,6 +32519,28 @@
                                   "required": [
                                     "type",
                                     "databaseId"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "const": "pitr"
+                                    },
+                                    "databaseId": {
+                                      "type": "string",
+                                      "description": "ID of the database that was restored from"
+                                    },
+                                    "targetTime": {
+                                      "type": "string",
+                                      "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                    }
+                                  },
+                                  "required": [
+                                    "type",
+                                    "databaseId",
+                                    "targetTime"
                                   ]
                                 },
                                 {
@@ -40498,6 +40608,28 @@
                                 ]
                               },
                               {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "pitr"
+                                  },
+                                  "databaseId": {
+                                    "type": "string",
+                                    "description": "ID of the database that was restored from"
+                                  },
+                                  "targetTime": {
+                                    "type": "string",
+                                    "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "databaseId",
+                                  "targetTime"
+                                ]
+                              },
+                              {
                                 "type": "null"
                               }
                             ]
@@ -41029,6 +41161,28 @@
                               "required": [
                                 "type",
                                 "databaseId"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "pitr"
+                                },
+                                "databaseId": {
+                                  "type": "string",
+                                  "description": "ID of the database that was restored from"
+                                },
+                                "targetTime": {
+                                  "type": "string",
+                                  "description": "The time the database was restored to, as an ISO 8601 date-time string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "databaseId",
+                                "targetTime"
                               ]
                             },
                             {
@@ -47322,6 +47476,152 @@
             }
           }
         }
+      }
+    },
+    "/v1/auth/sandbox/token": {
+      "post": {
+        "operationId": "postV1AuthSandboxToken",
+        "summary": "Exchange the identity of a build's Sandbox for a project-scoped service token",
+        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCalled by the build program in a Sandbox that the platform started for a build. The request carries no credential and no input. The runner of the Sandbox adds the Sandbox's identity to the request in the header `X-Prisma-Sandbox-Identity`. The API verifies it and mints a service token for the build's project that lives 30 minutes. Any failure returns the same generic 401. The response never reveals whether a build exists.",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Minted a short-lived project-scoped service token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Prefixed integration token ID (`itgr_` prefix)."
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "serviceToken"
+                        },
+                        "value": {
+                          "type": "string",
+                          "description": "The minted integration token. It is returned once and cannot be read again."
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "ISO 8601 instant after which the token is invalid."
+                        },
+                        "workspaceId": {
+                          "type": "string",
+                          "description": "Prefixed workspace ID the token is scoped to."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "value",
+                        "expiresAt",
+                        "workspaceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Sandbox identity, or no unfinished build of the platform for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    },
+                    "errorDescription": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "errorDescription"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-prisma-stability": "experimental",
+        "tags": [
+          "[Experimental]"
+        ]
       }
     },
     "/v1/regions": {
