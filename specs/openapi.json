@@ -29048,7 +29048,7 @@
                         },
                         "availableOnPlan": {
                           "type": "boolean",
-                          "description": "Whether the workspace's plan includes point in time recovery. It needs the Pro plan or higher."
+                          "description": "Whether the workspace's plan includes point in time recovery. How far back the window reaches depends on the plan."
                         }
                       },
                       "required": [
