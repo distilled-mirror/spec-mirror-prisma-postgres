@@ -53728,6 +53728,13 @@
                             "archived"
                           ]
                         },
+                        "builder": {
+                          "type": "string",
+                          "enum": [
+                            "prisma",
+                            "github_actions"
+                          ]
+                        },
                         "projectId": {
                           "type": "string"
                         },
@@ -53753,6 +53760,7 @@
                         "defaultBranch",
                         "isPrivate",
                         "status",
+                        "builder",
                         "projectId",
                         "installationId",
                         "createdAt",
@@ -54191,6 +54199,14 @@
                     "description": "Optional SCM installation ID to use for linking. When omitted, the API auto-picks the workspace's installation.",
                     "type": "string",
                     "pattern": "^(scminstall_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                  },
+                  "builder": {
+                    "description": "What deploys each push. `prisma` (the default): Prisma Builds builds and deploys it, and the repository needs no workflow. `github_actions`: the repository's own workflow running prisma/cloud-deploy-action deploys it.",
+                    "type": "string",
+                    "enum": [
+                      "prisma",
+                      "github_actions"
+                    ]
                   }
                 },
                 "required": [
@@ -54257,6 +54273,13 @@
                               "archived"
                             ]
                           },
+                          "builder": {
+                            "type": "string",
+                            "enum": [
+                              "prisma",
+                              "github_actions"
+                            ]
+                          },
                           "projectId": {
                             "type": "string"
                           },
@@ -54282,6 +54305,7 @@
                           "defaultBranch",
                           "isPrivate",
                           "status",
+                          "builder",
                           "projectId",
                           "installationId",
                           "createdAt",
@@ -54732,6 +54756,13 @@
                             "archived"
                           ]
                         },
+                        "builder": {
+                          "type": "string",
+                          "enum": [
+                            "prisma",
+                            "github_actions"
+                          ]
+                        },
                         "projectId": {
                           "type": "string"
                         },
@@ -54757,6 +54788,7 @@
                         "defaultBranch",
                         "isPrivate",
                         "status",
+                        "builder",
                         "projectId",
                         "installationId",
                         "createdAt",
