@@ -630,9 +630,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -5335,6 +5337,67 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -5428,9 +5491,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       },
@@ -6481,9 +6546,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -11178,6 +11245,67 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -11270,9 +11398,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       },
@@ -14275,9 +14405,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -19050,6 +19182,67 @@
               }
             }
           },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -19133,9 +19326,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -23420,6 +23615,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -23439,9 +23695,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -25341,6 +25599,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -25360,9 +25679,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -28180,6 +28501,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -28208,9 +28590,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       },
@@ -32421,6 +32805,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -32440,9 +32885,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -41097,6 +41544,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -41125,9 +41633,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       },
@@ -42887,7 +43397,7 @@
             }
           },
           "409": {
-            "description": "Another group in the project has this name or rule, or the project already has 10 custom groups.",
+            "description": "Another group in the project has the name (`name-taken`) or the rule (`rule-taken`), the project already has 10 custom groups (`quota-exceeded`), or the request conflicts in another way (`client-error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -42897,7 +43407,13 @@
                       "type": "object",
                       "properties": {
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": [
+                            "name-taken",
+                            "rule-taken",
+                            "quota-exceeded",
+                            "client-error"
+                          ]
                         },
                         "message": {
                           "type": "string"
@@ -43726,7 +44242,7 @@
             }
           },
           "409": {
-            "description": "Another group in the project has this name or rule.",
+            "description": "Another group in the project has the new name (`name-taken`) or the new rule (`rule-taken`), or the request conflicts in another way (`client-error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -43736,7 +44252,12 @@
                       "type": "object",
                       "properties": {
                         "code": {
-                          "type": "string"
+                          "type": "string",
+                          "enum": [
+                            "name-taken",
+                            "rule-taken",
+                            "client-error"
+                          ]
                         },
                         "message": {
                           "type": "string"
@@ -43979,7 +44500,7 @@
       "delete": {
         "operationId": "deleteV1ProjectsByProjectIdVariable-groupsByGroupName",
         "summary": "Delete a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nDeletes a custom group and all its variables. The branches it matched receive the `preview` group's variables from their next deployment. Built-in groups cannot be deleted. An agent credential always needs a single-use human approval for this.",
+        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nDeletes a custom group and all its variables. From their next deployment, the branches it matched receive the variables of the custom group that matches them now, or of the `preview` group when no custom group matches. Built-in groups cannot be deleted. An agent credential always needs a single-use human approval for this.",
         "responses": {
           "204": {
             "description": "Group deleted."
@@ -44565,9 +45086,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       }
@@ -47147,9 +47670,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -48398,6 +48923,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -48417,9 +49003,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -50617,6 +51205,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -50645,9 +51294,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       }
@@ -52601,6 +53252,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "x-prisma-stability": "experimental",
@@ -52624,9 +53336,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -54275,6 +54989,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "x-prisma-stability": "experimental",
@@ -54298,9 +55073,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           },
           {
             "in": "query",
@@ -57403,6 +58180,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -57422,9 +58260,11 @@
             "name": "limit",
             "schema": {
               "default": 100,
-              "type": "number"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
             },
-            "description": "Limit for pagination"
+            "description": "Page size, from 1 to 1000. The default is 100."
           }
         ]
       },
