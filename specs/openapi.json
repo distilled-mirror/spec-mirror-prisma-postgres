@@ -18360,7 +18360,8 @@
                             "manual",
                             "ci",
                             "cli",
-                            "vercel"
+                            "vercel",
+                            "template"
                           ]
                         },
                         "state": {
@@ -18884,7 +18885,8 @@
                               "manual",
                               "ci",
                               "cli",
-                              "vercel"
+                              "vercel",
+                              "template"
                             ]
                           },
                           "state": {
@@ -19393,7 +19395,8 @@
                             "manual",
                             "ci",
                             "cli",
-                            "vercel"
+                            "vercel",
+                            "template"
                           ]
                         },
                         "state": {
@@ -19964,7 +19967,8 @@
                             "manual",
                             "ci",
                             "cli",
-                            "vercel"
+                            "vercel",
+                            "template"
                           ]
                         },
                         "state": {
@@ -43086,7 +43090,7 @@
       "post": {
         "operationId": "postV1ProjectsByProjectIdVariable-groups",
         "summary": "Create a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates a custom variable group. A preview branch whose name matches the group's rule receives the group's variables. The workspace needs the variable groups feature. A project can have at most 10 custom groups.",
+        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates a custom variable group. A preview branch whose name matches the group's rule receives the group's variables. A project can have at most 10 custom groups.",
         "responses": {
           "201": {
             "description": "Group created.",
@@ -43215,67 +43219,6 @@
           },
           "401": {
             "description": "Missing or invalid authorization token.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string"
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "hint": {
-                          "type": "string"
-                        },
-                        "verification": {
-                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
-                          "type": "object",
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "const": "TXT"
-                            },
-                            "name": {
-                              "type": "string",
-                              "description": "DNS record name to publish."
-                            },
-                            "value": {
-                              "type": "string",
-                              "description": "DNS record value to publish."
-                            },
-                            "ttl": {
-                              "type": "integer",
-                              "description": "Suggested TTL in seconds."
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "name",
-                            "value",
-                            "ttl"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The workspace does not have the variable groups feature.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45412,7 +45355,7 @@
       "put": {
         "operationId": "putV1ProjectsByProjectIdVariable-groupsByGroupNameVariablesByKey",
         "summary": "Set a variable in a group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates the key in the group, or replaces its value if the key exists. The value is stored encrypted and is never returned. Services receive the new value at their next deployment.",
+        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates the key in the group, or replaces its value if the key exists. The value is stored encrypted and is never returned. Services receive the new value at their next deployment.\n\nSend one of these headers to make the write conditional:\n\n1. `If-None-Match: *` only creates the key. When the group already has the key, the request changes nothing and fails with 412.\n2. `If-Match: *` only replaces the key's value. When the group does not have the key, the request changes nothing and fails with 412.\n\nWithout either header, the request creates the key or replaces its value. Each header takes only the value `*`, and a request can send only one of them.",
         "responses": {
           "200": {
             "description": "The value of an existing key was replaced.",
@@ -45621,6 +45564,128 @@
           },
           "404": {
             "description": "Project or group not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A parallel request created the key after this request looked for it. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The condition in `If-None-Match` or `If-Match` is false: the group already has the key, or it does not have it. Nothing was changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45899,6 +45964,24 @@
               "pattern": "^[A-Z_][A-Z0-9_]*$"
             },
             "required": true
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "schema": {
+              "type": "string",
+              "const": "*"
+            },
+            "description": "Send `*` to only create the key. When the group already has the key, the request changes nothing and fails with 412."
+          },
+          {
+            "in": "header",
+            "name": "if-match",
+            "schema": {
+              "type": "string",
+              "const": "*"
+            },
+            "description": "Send `*` to only replace the key's value. When the group does not have the key, the request changes nothing and fails with 412."
           }
         ],
         "requestBody": {
