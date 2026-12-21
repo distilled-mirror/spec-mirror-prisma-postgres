@@ -37,6 +37,15 @@
       "name": "Regions"
     },
     {
+      "name": "Branches"
+    },
+    {
+      "name": "Deployments"
+    },
+    {
+      "name": "Variables"
+    },
+    {
       "name": "Misc"
     },
     {
@@ -5502,7 +5511,10 @@
       "post": {
         "operationId": "postV1AppsByAppIdDeployments",
         "summary": "Create deployment",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nDeprecated: use `POST /v1/services/{serviceId}/deployments` instead.\n\nCreates a new deployment under the specified app. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the app's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "description": "Deprecated: use `POST /v1/services/{serviceId}/deployments` instead.\n\nCreates a new deployment under the specified app. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the app's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "tags": [
+          "Deployments"
+        ],
         "responses": {
           "201": {
             "description": "Deployment created.",
@@ -6069,10 +6081,6 @@
           }
         },
         "deprecated": true,
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -11409,7 +11417,10 @@
       "post": {
         "operationId": "postV1ServicesByServiceIdDeployments",
         "summary": "Create deployment",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates a new deployment under the specified service. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the service's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "description": "Creates a new deployment under the specified service. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the service's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "tags": [
+          "Deployments"
+        ],
         "responses": {
           "201": {
             "description": "Deployment created.",
@@ -11975,10 +11986,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -14029,7 +14036,10 @@
       "get": {
         "operationId": "getV1ProjectsByProjectIdBranches",
         "summary": "List branches in a project",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nReturns the live Branches of a Project. Supports two mutually exclusive filters: ?gitName= (exact match — at most one row), ?gitNameContains= (case-sensitive substring). Soft-deleted Branches are not returned. Ordered by createdAt ascending.",
+        "description": "Returns the live Branches of a Project. Supports two mutually exclusive filters: ?gitName= (exact match — at most one row), ?gitNameContains= (case-sensitive substring). Soft-deleted Branches are not returned. Ordered by createdAt ascending.",
+        "tags": [
+          "Branches"
+        ],
         "responses": {
           "200": {
             "description": "Returned the list of Branches.",
@@ -14375,10 +14385,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -42736,7 +42742,10 @@
       "get": {
         "operationId": "getV1ProjectsByProjectIdVariable-groups",
         "summary": "List variable groups",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nReturns the project's built-in `production` and `preview` groups, then its custom groups by name. Each group lists the branches that receive its variables now.",
+        "description": "Returns the project's built-in `production` and `preview` groups, then its custom groups by name. Each group lists the branches that receive its variables now.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Groups listed.",
@@ -43071,10 +43080,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -43090,7 +43095,10 @@
       "post": {
         "operationId": "postV1ProjectsByProjectIdVariable-groups",
         "summary": "Create a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates a custom variable group. A preview branch whose name matches the group's rule receives the group's variables. A project can have at most 10 custom groups.",
+        "description": "Creates a custom variable group. A preview branch whose name matches the group's rule receives the group's variables. A project can have at most 10 custom groups.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "201": {
             "description": "Group created.",
@@ -43529,10 +43537,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -43594,7 +43598,10 @@
       "get": {
         "operationId": "getV1ProjectsByProjectIdVariable-groupsByGroupName",
         "summary": "Get a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nReturns a group of the project by its name, including the built-in `production` and `preview` groups. A custom group's `vgrp_` id also works in place of its name.",
+        "description": "Returns a group of the project by its name, including the built-in `production` and `preview` groups. A custom group's `vgrp_` id also works in place of its name.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Group found.",
@@ -43905,10 +43912,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -43935,7 +43938,10 @@
       "patch": {
         "operationId": "patchV1ProjectsByProjectIdVariable-groupsByGroupName",
         "summary": "Update a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nChanges a custom group's name, rule, or both. The body needs at least one of them. Built-in groups cannot be changed.",
+        "description": "Changes a custom group's name, rule, or both. The body needs at least one of them. Built-in groups cannot be changed.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Group updated.",
@@ -44373,10 +44379,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -44443,7 +44445,10 @@
       "delete": {
         "operationId": "deleteV1ProjectsByProjectIdVariable-groupsByGroupName",
         "summary": "Delete a variable group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nDeletes a custom group and all its variables. From their next deployment, the branches it matched receive the variables of the custom group that matches them now, or of the `preview` group when no custom group matches. Built-in groups cannot be deleted. An agent credential always needs a single-use human approval for this.",
+        "description": "Deletes a custom group and all its variables. From their next deployment, the branches it matched receive the variables of the custom group that matches them now, or of the `preview` group when no custom group matches. Built-in groups cannot be deleted. An agent credential always needs a single-use human approval for this.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "204": {
             "description": "Group deleted."
@@ -44660,10 +44665,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -44692,7 +44693,10 @@
       "get": {
         "operationId": "getV1ProjectsByProjectIdVariable-groupsByGroupNameVariables",
         "summary": "List the variables in a group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nLists the keys of a group by key. Values are never returned.",
+        "description": "Lists the keys of a group by key. Values are never returned.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Variables listed.",
@@ -44988,10 +44992,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -45042,7 +45042,10 @@
       "get": {
         "operationId": "getV1ProjectsByProjectIdVariable-groupsByGroupNameVariablesByKey",
         "summary": "Get a variable in a group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nReturns one key of a group. Values are never returned.",
+        "description": "Returns one key of a group. Values are never returned.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Variable found.",
@@ -45314,10 +45317,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -45355,7 +45354,10 @@
       "put": {
         "operationId": "putV1ProjectsByProjectIdVariable-groupsByGroupNameVariablesByKey",
         "summary": "Set a variable in a group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nCreates the key in the group, or replaces its value if the key exists. The value is stored encrypted and is never returned. Services receive the new value at their next deployment.\n\nSend one of these headers to make the write conditional:\n\n1. `If-None-Match: *` only creates the key. When the group already has the key, the request changes nothing and fails with 412.\n2. `If-Match: *` only replaces the key's value. When the group does not have the key, the request changes nothing and fails with 412.\n\nWithout either header, the request creates the key or replaces its value. Each header takes only the value `*`, and a request can send only one of them.",
+        "description": "Creates the key in the group, or replaces its value if the key exists. The value is stored encrypted and is never returned. Services receive the new value at their next deployment.\n\nSend one of these headers to make the write conditional:\n\n1. `If-None-Match: *` only creates the key. When the group already has the key, the request changes nothing and fails with 412.\n2. `If-Match: *` only replaces the key's value. When the group does not have the key, the request changes nothing and fails with 412.\n\nWithout either header, the request creates the key or replaces its value. Each header takes only the value `*`, and a request can send only one of them.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "The value of an existing key was replaced.",
@@ -45929,10 +45931,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -46007,7 +46005,10 @@
       "delete": {
         "operationId": "deleteV1ProjectsByProjectIdVariable-groupsByGroupNameVariablesByKey",
         "summary": "Delete a variable from a group",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nDeletes one key from a group. Services stop receiving it at their next deployment.",
+        "description": "Deletes one key from a group. Services stop receiving it at their next deployment.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "204": {
             "description": "Variable deleted."
@@ -46224,10 +46225,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -46267,7 +46264,10 @@
       "get": {
         "operationId": "getV1BranchesByBranchIdVariables",
         "summary": "List the variables a branch receives",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nLists the keys every service on the branch receives at its next deployment, and where each key comes from: the branch's group, or an override on the branch. The branch's group is the `variableGroup` field of the branch. A service can also have its own variables; `GET /v1/services/{serviceId}/variables` includes them. Values are never returned.",
+        "description": "Lists the keys every service on the branch receives at its next deployment, and where each key comes from: the branch's group, or an override on the branch. The branch's group is the `variableGroup` field of the branch. A service can also have its own variables; `GET /v1/services/{serviceId}/variables` includes them. Values are never returned.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Variables listed.",
@@ -46589,10 +46589,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
@@ -46610,7 +46606,10 @@
       "get": {
         "operationId": "getV1ServicesByServiceIdVariables",
         "summary": "List the variables a service receives",
-        "description": "⚠️ Experimental endpoint: this API is in active development and may change at any time without notice. ⚠️\n\nLists the keys the service receives at its next deployment, and where each key comes from: its branch's group, an override on the branch, or the service itself. A service variable replaces an override with the same key, and an override replaces the group's value. A service without a branch receives no variables. Values are never returned.",
+        "description": "Lists the keys the service receives at its next deployment, and where each key comes from: its branch's group, an override on the branch, or the service itself. A service variable replaces an override with the same key, and an override replaces the group's value. A service without a branch receives no variables. Values are never returned.",
+        "tags": [
+          "Variables"
+        ],
         "responses": {
           "200": {
             "description": "Variables listed.",
@@ -46932,10 +46931,6 @@
             }
           }
         },
-        "x-prisma-stability": "experimental",
-        "tags": [
-          "[Experimental]"
-        ],
         "parameters": [
           {
             "in": "path",
