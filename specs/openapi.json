@@ -52654,7 +52654,7 @@
             }
           },
           "401": {
-            "description": "Invalid token, or no single matching database.",
+            "description": "Invalid token, a run other than a push or a schedule on a branch, or no single matching database.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52799,7 +52799,7 @@
             }
           },
           "503": {
-            "description": "The token configuration is not yet synced. Retry after the indicated delay.",
+            "description": "The token configuration is not yet synced, or its last sync failed and is queued again. Retry after the indicated delay.",
             "content": {
               "application/json": {
                 "schema": {
