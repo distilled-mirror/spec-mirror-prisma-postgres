@@ -29692,7 +29692,7 @@
       "post": {
         "operationId": "postV1DatabasesByTargetDatabaseIdRestore",
         "summary": "Restore database (destructive)",
-        "description": "⚠️ **Destructive operation** — this immediately and irreversibly overwrites all data in the target database with the contents of the specified backup. Any data written since the backup was taken will be lost. Ensure you have a recent backup of the target database before proceeding.\n\nReplaces the data in an existing database from a backup. Connections and credentials are preserved — only the data layer is replaced.",
+        "description": "⚠️ **Destructive operation** — this immediately and irreversibly overwrites all data in the target database with the contents of the specified backup. Any data written since the backup was taken will be lost. Ensure you have a recent backup of the target database before proceeding.\n\nReplaces the data in an existing database from a backup. An in-place restore closes open connections. You can reconnect with the same connection strings when the restore finishes.",
         "tags": [
           "Databases"
         ],
