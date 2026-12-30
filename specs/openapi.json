@@ -2000,7 +2000,7 @@
             }
           },
           "409": {
-            "description": "An app with the same `logicalId` already exists on the branch, or the app is already bound to a different `logicalId`. Set `logicalId` to null first to change it.",
+            "description": "An app with the same `logicalId` already exists on the branch, or the app is already bound to a different `logicalId`. Set `logicalId` to null first to change it. Also returned when the move would separate the service from a database it is connected to. Disconnect them first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2534,6 +2534,67 @@
           },
           "409": {
             "description": "A deployment could not be deleted, or a concurrent deployment was created while deleting the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The app ID is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5511,7 +5572,7 @@
       "post": {
         "operationId": "postV1AppsByAppIdDeployments",
         "summary": "Create deployment",
-        "description": "Deprecated: use `POST /v1/services/{serviceId}/deployments` instead.\n\nCreates a new deployment under the specified app. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the app's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "description": "Deprecated: use `POST /v1/services/{serviceId}/deployments` instead.\n\nCreates a new deployment under the specified app. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the app's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service. A variable that a Connection fills can only be set or deleted when `replaceConnectionIds` names that Connection. On a preview Branch, the app first gets a new, empty database for each database without a `logicalId` that the production app with the same `logicalId` is connected to, under the same variable name.",
         "tags": [
           "Deployments"
         ],
@@ -5775,7 +5836,7 @@
             }
           },
           "409": {
-            "description": "Quota exceeded: the service-variable count would exceed 50 after the change. Also returned when a Connection fills one of the variables to change.",
+            "description": "Quota exceeded: the service-variable count would exceed 50 after the change, or a preview deployment needs a new database and the workspace has reached its plan's database limit. Also returned when a Connection that `replaceConnectionIds` does not name fills one of the variables to change.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6131,6 +6192,15 @@
                         }
                       ]
                     }
+                  },
+                  "replaceConnectionIds": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(con_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                    },
+                    "description": "Connections of this service whose variables this request may replace. A connection that loses its variables keeps its key, so a running deployment can still use it. Delete it once the new deployment is live."
                   }
                 },
                 "additionalProperties": false
@@ -7913,7 +7983,7 @@
             }
           },
           "409": {
-            "description": "A service with the same `logicalId` already exists on the branch, or the service is already bound to a different `logicalId`. Set `logicalId` to null first to change it.",
+            "description": "A service with the same `logicalId` already exists on the branch, or the service is already bound to a different `logicalId`. Set `logicalId` to null first to change it. Also returned when the move would separate the service from a database it is connected to. Disconnect them first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8446,6 +8516,67 @@
           },
           "409": {
             "description": "A deployment could not be deleted, or a concurrent deployment was created while deleting the service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The service ID is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11417,7 +11548,7 @@
       "post": {
         "operationId": "postV1ServicesByServiceIdDeployments",
         "summary": "Create deployment",
-        "description": "Creates a new deployment under the specified service. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the service's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service.",
+        "description": "Creates a new deployment under the specified service. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the service's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). An optional `variables` object sets service variables for this deploy: `KEY: \"value\"` sets a service variable, `KEY: null` deletes one (a no-op when the key is not stored), and keys not sent keep their value. At most 50 service variables per service. A variable that a Connection fills can only be set or deleted when `replaceConnectionIds` names that Connection. On a preview Branch, the service first gets a new, empty database for each database without a `logicalId` that the production service with the same `logicalId` is connected to, under the same variable name.",
         "tags": [
           "Deployments"
         ],
@@ -11681,7 +11812,7 @@
             }
           },
           "409": {
-            "description": "Quota exceeded: the service-variable count would exceed 50 after the change. Also returned when a Connection fills one of the variables to change.",
+            "description": "Quota exceeded: the service-variable count would exceed 50 after the change, or a preview deployment needs a new database and the workspace has reached its plan's database limit. Also returned when a Connection that `replaceConnectionIds` does not name fills one of the variables to change.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12036,6 +12167,15 @@
                         }
                       ]
                     }
+                  },
+                  "replaceConnectionIds": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(con_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                    },
+                    "description": "Connections of this service whose variables this request may replace. A connection that loses its variables keeps its key, so a running deployment can still use it. Delete it once the new deployment is live."
                   }
                 },
                 "additionalProperties": false
@@ -23358,7 +23498,7 @@
       "get": {
         "operationId": "getV1Connections",
         "summary": "List connections",
-        "description": "Returns all connections the actor has access to, with optional database filter.",
+        "description": "Returns all connections the actor has access to, with optional database and service filters. `service` names the service that uses a connection, and `variables` names the service variables that hold its connection string.",
         "tags": [
           "Connections"
         ],
@@ -23494,6 +23634,54 @@
                               "url",
                               "name"
                             ]
+                          },
+                          "service": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "name"
+                            ],
+                            "description": "The service that uses this connection. Null for a connection without a service."
+                          },
+                          "variables": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "endpoint": {
+                                  "type": "string",
+                                  "enum": [
+                                    "direct",
+                                    "pooled"
+                                  ],
+                                  "description": "The endpoint whose connection string the variable holds."
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "endpoint"
+                              ]
+                            },
+                            "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                           }
                         },
                         "required": [
@@ -23504,7 +23692,9 @@
                           "createdAt",
                           "kind",
                           "endpoints",
-                          "database"
+                          "database",
+                          "service",
+                          "variables"
                         ]
                       }
                     },
@@ -23718,13 +23908,22 @@
               "type": "string",
               "pattern": "^(db_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
             }
+          },
+          {
+            "in": "query",
+            "name": "serviceId",
+            "schema": {
+              "type": "string",
+              "pattern": "^(cps_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+            },
+            "description": "Return only the connections that this service uses."
           }
         ]
       },
       "post": {
         "operationId": "postV1Connections",
         "summary": "Create connection",
-        "description": "Creates a new connection for the specified database.",
+        "description": "Creates a new connection for the specified database. With `serviceId`, also connects the service to the database: the connection string is saved as a service variable, and the service is redeployed with it. `variables` saves more than one variable, all of them or none. A service that was never deployed is not redeployed; its first deployment gets the variables. To connect a service as part of a deploy, set `redeploy` to `false` and create the deployment afterwards. The response is the only one that contains the connection strings.",
         "tags": [
           "Connections"
         ],
@@ -23876,6 +24075,54 @@
                             "name"
                           ]
                         },
+                        "service": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "name"
+                          ],
+                          "description": "The service that uses this connection. Null for a connection without a service."
+                        },
+                        "variables": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "endpoint": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "pooled"
+                                ],
+                                "description": "The endpoint whose connection string the variable holds."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "endpoint"
+                            ]
+                          },
+                          "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
+                        },
                         "host": {
                           "deprecated": true,
                           "description": "Deprecated: use `endpoints.direct` instead.",
@@ -23911,6 +24158,8 @@
                         "endpoints",
                         "connectionString",
                         "database",
+                        "service",
+                        "variables",
                         "host",
                         "pass",
                         "user"
@@ -24014,7 +24263,7 @@
             }
           },
           "404": {
-            "description": "Database with the given ID was not found.",
+            "description": "Database or service with the given ID was not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24058,6 +24307,83 @@
                             "name",
                             "value",
                             "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Only with `serviceId`. The service already has a variable with this key (`variable-key-taken`) or has too many variables (`quota-exceeded`); nothing was created. Or the connection was created and the variable saved, but the service's new deployment did not go live (`deployment-failed`); the next deployment uses the variable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "variable-key-taken",
+                            "quota-exceeded",
+                            "deployment-failed"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        },
+                        "connectionId": {
+                          "description": "Present on `deployment-failed` errors.",
+                          "type": "string"
+                        },
+                        "deploymentId": {
+                          "description": "The deployment that did not go live. Present on `deployment-failed` errors, null when none was created.",
+                          "type": [
+                            "string",
+                            "null"
                           ]
                         }
                       },
@@ -24134,6 +24460,71 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "The request body is invalid, or the service can't connect to this database (`validation-error`). Or the database is on another Branch than the service (`database-on-another-branch`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "validation-error",
+                            "database-on-another-branch"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -24147,14 +24538,79 @@
                     "pattern": "^(db_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
                   },
                   "name": {
+                    "description": "Required without `serviceId`. With `serviceId`, defaults to the name of the service.",
                     "type": "string",
                     "minLength": 3,
                     "maxLength": 65
+                  },
+                  "serviceId": {
+                    "description": "Connects this service to the database: saves the connection string as a service variable and, unless `redeploy` is `false`, redeploys the service. The service and the database must be in the same project, and the database must be on the service's Branch or on no Branch.",
+                    "type": "string",
+                    "pattern": "^(cps_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                  },
+                  "variableKey": {
+                    "description": "The service variable that holds the connection string. Only with `serviceId`. Defaults to `DATABASE_URL`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[A-Z_][A-Z0-9_]*$"
+                  },
+                  "variableEndpoint": {
+                    "description": "The endpoint whose connection string the variable holds. Only with `serviceId`. Defaults to `direct`.",
+                    "type": "string",
+                    "enum": [
+                      "direct",
+                      "pooled"
+                    ]
+                  },
+                  "variables": {
+                    "description": "The service variables that hold a connection string, each with its endpoint. Only with `serviceId`, and instead of `variableKey` and `variableEndpoint`.",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "pattern": "^[A-Z_][A-Z0-9_]*$"
+                        },
+                        "endpoint": {
+                          "type": "string",
+                          "enum": [
+                            "direct",
+                            "pooled"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "endpoint"
+                      ]
+                    }
+                  },
+                  "replaceVariables": {
+                    "description": "Replaces variables of the service that have one of these keys, instead of answering `variable-key-taken`. A variable that another connection fills is only replaced when `replaceConnectionIds` names that connection. Only with `serviceId`. Defaults to `false`.",
+                    "type": "boolean"
+                  },
+                  "replaceConnectionIds": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(con_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
+                    },
+                    "description": "Connections of this service whose variables this request may replace. A connection that loses its variables keeps its key, so a running deployment can still use it. Delete it once the new deployment is live."
+                  },
+                  "redeploy": {
+                    "description": "Set to `false` to save the variables without redeploying the service. Its next deployment gets them. Only with `serviceId`. Defaults to `true`.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "databaseId",
-                  "name"
+                  "databaseId"
                 ]
               }
             }
@@ -24166,7 +24622,7 @@
       "get": {
         "operationId": "getV1ConnectionsById",
         "summary": "Get connection",
-        "description": "Returns the connection with the given ID.",
+        "description": "Returns the connection with the given ID. `service` names the service that uses it, and `variables` names the service variables that hold its connection string.",
         "tags": [
           "Connections"
         ],
@@ -24300,6 +24756,54 @@
                             "url",
                             "name"
                           ]
+                        },
+                        "service": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "name"
+                          ],
+                          "description": "The service that uses this connection. Null for a connection without a service."
+                        },
+                        "variables": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "endpoint": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "pooled"
+                                ],
+                                "description": "The endpoint whose connection string the variable holds."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "endpoint"
+                            ]
+                          },
+                          "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                         }
                       },
                       "required": [
@@ -24310,7 +24814,9 @@
                         "createdAt",
                         "kind",
                         "endpoints",
-                        "database"
+                        "database",
+                        "service",
+                        "variables"
                       ]
                     }
                   },
@@ -24470,6 +24976,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -24487,7 +25054,7 @@
       "delete": {
         "operationId": "deleteV1ConnectionsById",
         "summary": "Delete connection",
-        "description": "Deletes the connection with the given ID.",
+        "description": "Deletes the connection with the given ID. When a service uses the connection, also deletes the service variables that hold its connection string and, unless `redeploy` is `false`, redeploys the service without them.",
         "tags": [
           "Connections"
         ],
@@ -24644,6 +25211,142 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The connection and its variables were deleted, but the service's new deployment did not go live (`deployment-failed`). A deployment that still runs has a connection string that no longer works.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "deployment-failed"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        },
+                        "connectionId": {
+                          "description": "Present on `deployment-failed` errors.",
+                          "type": "string"
+                        },
+                        "deploymentId": {
+                          "description": "The deployment that did not go live. Present on `deployment-failed` errors, null when none was created.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -24655,6 +25358,18 @@
               "pattern": "^(con_)?([cC][^\\s-]{8,}|[a-z0-9]+)$"
             },
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "redeploy",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Set to `false` to delete the connection without redeploying the service that uses it. Do this only when the live deployment no longer uses the connection: its connection string stops working. Defaults to `true`."
           }
         ]
       }
@@ -24663,7 +25378,7 @@
       "post": {
         "operationId": "postV1ConnectionsByIdRotate",
         "summary": "Rotate connection credentials",
-        "description": "Generates new credentials for the connection with the given ID. Revocation of the previous credentials is best-effort.",
+        "description": "Generates new credentials for the connection with the given ID. Revocation of the previous credentials is best-effort. A connection that a service uses can't be rotated, because the running service would lose access.",
         "tags": [
           "Connections"
         ],
@@ -24815,6 +25530,54 @@
                             "name"
                           ]
                         },
+                        "service": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "name"
+                          ],
+                          "description": "The service that uses this connection. Null for a connection without a service."
+                        },
+                        "variables": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "endpoint": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "pooled"
+                                ],
+                                "description": "The endpoint whose connection string the variable holds."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "endpoint"
+                            ]
+                          },
+                          "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
+                        },
                         "host": {
                           "deprecated": true,
                           "description": "Deprecated: use `endpoints.direct` instead.",
@@ -24850,6 +25613,8 @@
                         "endpoints",
                         "connectionString",
                         "database",
+                        "service",
+                        "variables",
                         "host",
                         "pass",
                         "user"
@@ -25013,8 +25778,130 @@
               }
             }
           },
+          "409": {
+            "description": "A service uses the connection, so it can't be rotated. Nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "413": {
             "description": "Request body exceeds this endpoint's size cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25270,6 +26157,54 @@
                                     "url",
                                     "name"
                                   ]
+                                },
+                                "service": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "format": "uri"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "url",
+                                    "name"
+                                  ],
+                                  "description": "The service that uses this connection. Null for a connection without a service."
+                                },
+                                "variables": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "endpoint": {
+                                        "type": "string",
+                                        "enum": [
+                                          "direct",
+                                          "pooled"
+                                        ],
+                                        "description": "The endpoint whose connection string the variable holds."
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "endpoint"
+                                    ]
+                                  },
+                                  "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                                 }
                               },
                               "required": [
@@ -25280,7 +26215,9 @@
                                 "createdAt",
                                 "kind",
                                 "endpoints",
-                                "database"
+                                "database",
+                                "service",
+                                "variables"
                               ]
                             }
                           },
@@ -25928,6 +26865,54 @@
                                   "url",
                                   "name"
                                 ]
+                              },
+                              "service": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "name"
+                                ],
+                                "description": "The service that uses this connection. Null for a connection without a service."
+                              },
+                              "variables": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "endpoint": {
+                                      "type": "string",
+                                      "enum": [
+                                        "direct",
+                                        "pooled"
+                                      ],
+                                      "description": "The endpoint whose connection string the variable holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "endpoint"
+                                  ]
+                                },
+                                "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                               }
                             },
                             "required": [
@@ -25938,7 +26923,9 @@
                               "createdAt",
                               "kind",
                               "endpoints",
-                              "database"
+                              "database",
+                              "service",
+                              "variables"
                             ]
                           }
                         },
@@ -26865,6 +27852,54 @@
                                   "url",
                                   "name"
                                 ]
+                              },
+                              "service": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "name"
+                                ],
+                                "description": "The service that uses this connection. Null for a connection without a service."
+                              },
+                              "variables": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "endpoint": {
+                                      "type": "string",
+                                      "enum": [
+                                        "direct",
+                                        "pooled"
+                                      ],
+                                      "description": "The endpoint whose connection string the variable holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "endpoint"
+                                  ]
+                                },
+                                "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                               }
                             },
                             "required": [
@@ -26875,7 +27910,9 @@
                               "createdAt",
                               "kind",
                               "endpoints",
-                              "database"
+                              "database",
+                              "service",
+                              "variables"
                             ]
                           }
                         },
@@ -27436,6 +28473,54 @@
                                   "url",
                                   "name"
                                 ]
+                              },
+                              "service": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "name"
+                                ],
+                                "description": "The service that uses this connection. Null for a connection without a service."
+                              },
+                              "variables": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "endpoint": {
+                                      "type": "string",
+                                      "enum": [
+                                        "direct",
+                                        "pooled"
+                                      ],
+                                      "description": "The endpoint whose connection string the variable holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "endpoint"
+                                  ]
+                                },
+                                "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                               }
                             },
                             "required": [
@@ -27446,7 +28531,9 @@
                               "createdAt",
                               "kind",
                               "endpoints",
-                              "database"
+                              "database",
+                              "service",
+                              "variables"
                             ]
                           }
                         },
@@ -27816,7 +28903,7 @@
             }
           },
           "409": {
-            "description": "A database with the same `logicalId` already exists on the branch, or the database is already bound to a different `logicalId`. Set `logicalId` to null first to change it.",
+            "description": "A database with the same `logicalId` already exists on the branch, or the database is already bound to a different `logicalId`. Set `logicalId` to null first to change it. Also returned when a service that is connected to the database is not on the target branch. Disconnect it first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27878,6 +28965,67 @@
           },
           "413": {
             "description": "Request body exceeds this endpoint's size cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (e.g. `branchId` is null, or `logicalId` is combined with a branch move).",
             "content": {
               "application/json": {
                 "schema": {
@@ -28502,6 +29650,54 @@
                               "url",
                               "name"
                             ]
+                          },
+                          "service": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "name"
+                            ],
+                            "description": "The service that uses this connection. Null for a connection without a service."
+                          },
+                          "variables": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "endpoint": {
+                                  "type": "string",
+                                  "enum": [
+                                    "direct",
+                                    "pooled"
+                                  ],
+                                  "description": "The endpoint whose connection string the variable holds."
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "endpoint"
+                              ]
+                            },
+                            "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                           }
                         },
                         "required": [
@@ -28512,7 +29708,9 @@
                           "createdAt",
                           "kind",
                           "endpoints",
-                          "database"
+                          "database",
+                          "service",
+                          "variables"
                         ]
                       }
                     },
@@ -28885,6 +30083,54 @@
                             "name"
                           ]
                         },
+                        "service": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "name"
+                          ],
+                          "description": "The service that uses this connection. Null for a connection without a service."
+                        },
+                        "variables": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "endpoint": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "pooled"
+                                ],
+                                "description": "The endpoint whose connection string the variable holds."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "endpoint"
+                            ]
+                          },
+                          "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
+                        },
                         "host": {
                           "deprecated": true,
                           "description": "Deprecated: use `endpoints.direct` instead.",
@@ -28920,6 +30166,8 @@
                         "endpoints",
                         "connectionString",
                         "database",
+                        "service",
+                        "variables",
                         "host",
                         "pass",
                         "user"
@@ -29085,6 +30333,67 @@
           },
           "413": {
             "description": "Request body exceeds this endpoint's size cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        },
+                        "verification": {
+                          "description": "DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors.",
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "TXT"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "DNS record name to publish."
+                            },
+                            "value": {
+                              "type": "string",
+                              "description": "DNS record value to publish."
+                            },
+                            "ttl": {
+                              "type": "integer",
+                              "description": "Suggested TTL in seconds."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name",
+                            "value",
+                            "ttl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29990,6 +31299,54 @@
                                   "url",
                                   "name"
                                 ]
+                              },
+                              "service": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "name"
+                                ],
+                                "description": "The service that uses this connection. Null for a connection without a service."
+                              },
+                              "variables": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "endpoint": {
+                                      "type": "string",
+                                      "enum": [
+                                        "direct",
+                                        "pooled"
+                                      ],
+                                      "description": "The endpoint whose connection string the variable holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "endpoint"
+                                  ]
+                                },
+                                "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                               }
                             },
                             "required": [
@@ -30000,7 +31357,9 @@
                               "createdAt",
                               "kind",
                               "endpoints",
-                              "database"
+                              "database",
+                              "service",
+                              "variables"
                             ]
                           }
                         },
@@ -33274,6 +34633,54 @@
                                       "url",
                                       "name"
                                     ]
+                                  },
+                                  "service": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "url",
+                                      "name"
+                                    ],
+                                    "description": "The service that uses this connection. Null for a connection without a service."
+                                  },
+                                  "variables": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "endpoint": {
+                                          "type": "string",
+                                          "enum": [
+                                            "direct",
+                                            "pooled"
+                                          ],
+                                          "description": "The endpoint whose connection string the variable holds."
+                                        }
+                                      },
+                                      "required": [
+                                        "key",
+                                        "endpoint"
+                                      ]
+                                    },
+                                    "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                                   }
                                 },
                                 "required": [
@@ -33284,7 +34691,9 @@
                                   "createdAt",
                                   "kind",
                                   "endpoints",
-                                  "database"
+                                  "database",
+                                  "service",
+                                  "variables"
                                 ]
                               }
                             },
@@ -41337,6 +42746,54 @@
                                     "url",
                                     "name"
                                   ]
+                                },
+                                "service": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "format": "uri"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "url",
+                                    "name"
+                                  ],
+                                  "description": "The service that uses this connection. Null for a connection without a service."
+                                },
+                                "variables": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "endpoint": {
+                                        "type": "string",
+                                        "enum": [
+                                          "direct",
+                                          "pooled"
+                                        ],
+                                        "description": "The endpoint whose connection string the variable holds."
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "endpoint"
+                                    ]
+                                  },
+                                  "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                                 }
                               },
                               "required": [
@@ -41347,7 +42804,9 @@
                                 "createdAt",
                                 "kind",
                                 "endpoints",
-                                "database"
+                                "database",
+                                "service",
+                                "variables"
                               ]
                             }
                           },
@@ -41959,6 +43418,54 @@
                                   "url",
                                   "name"
                                 ]
+                              },
+                              "service": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "name"
+                                ],
+                                "description": "The service that uses this connection. Null for a connection without a service."
+                              },
+                              "variables": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "endpoint": {
+                                      "type": "string",
+                                      "enum": [
+                                        "direct",
+                                        "pooled"
+                                      ],
+                                      "description": "The endpoint whose connection string the variable holds."
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "endpoint"
+                                  ]
+                                },
+                                "description": "The variables of the service that hold a connection string of this connection. Empty for a connection without a service."
                               }
                             },
                             "required": [
@@ -41969,7 +43476,9 @@
                               "createdAt",
                               "kind",
                               "endpoints",
-                              "database"
+                              "database",
+                              "service",
+                              "variables"
                             ]
                           }
                         },
